@@ -3,6 +3,7 @@ import LazyLink from "@/components/ui/LazyLink";
 import { getUsersWithCoursesCount } from "@/lib/courses";
 import Pagination from "@/components/ui/Pagination";
 import { FiUser, FiArrowRight, FiBook } from "react-icons/fi";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 type UserWithCourseCount = User & {
   _count: {
@@ -48,9 +49,11 @@ export default async function UsersCoursesList({
           >
             {/* User Info */}
             <div className="flex items-center gap-4 flex-1">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-container">
-                <FiUser className="h-5 w-5" />
-              </div>
+              <UserAvatar 
+                name={user.name} 
+                lastname={user.lastname} 
+                className="h-12 w-12 bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-container" 
+              />
               <div className="flex flex-col">
                 <span className="font-semibold text-foreground text-base">
                   {user.name} {user.lastname}

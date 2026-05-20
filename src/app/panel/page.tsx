@@ -14,6 +14,8 @@ import {
 import LazyLink from "@/components/ui/LazyLink";
 import { cn } from "@/utils/cn.utils";
 import { ApoderadoDashboard } from "@/components/panel/ApoderadoDashboard";
+import { MetricCard } from "@/components/ui/MetricCard";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -82,10 +84,14 @@ const PanelPage = async () => {
             <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center gap-8">
-              {/* Profile Avatar / Role Icon */}
-              <div className={`w-24 h-24 rounded-3xl flex items-center justify-center text-4xl font-bold shrink-0 ${currentColors.iconBg}`}>
-                {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "U"}
-              </div>
+              <UserAvatar 
+                name={session?.user?.name || "U"}
+                lastname={session?.user?.lastname}
+                className={cn(
+                  "w-24 h-24 rounded-3xl text-4xl shrink-0",
+                  currentColors.iconBg
+                )}
+              />
 
               {/* User Details */}
               <div className="flex-1 space-y-4 text-center sm:text-left">
@@ -165,62 +171,40 @@ const PanelPage = async () => {
       </div>
 
       {/* ── Grid de Métricas Principales ──────────────────────────────────────── */}
-      {/* ── Grid de Métricas Principales ──────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        {/* Card: Tasa de Éxito (Principal) */}
-        <div className="relative group overflow-hidden rounded-4xl bg-linear-to-br from-primary to-primary/70 p-8 text-white shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-transform duration-500">
-          <div className="relative z-10 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <FiTrendingUp size={20} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest opacity-70">Rendimiento Global</p>
-              <h2 className="text-5xl font-black leading-none mt-1">{stats.completionRate}%</h2>
-            </div>
-          </div>
-          <div className="absolute -right-4 -bottom-4 w-32 h-32 bg-white/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
-        </div>
+        <MetricCard
+          title="Rendimiento Global"
+          value={`${stats.completionRate}%`}
+          icon={<FiTrendingUp size={20} />}
+          footerText=""
+          footerColorClass=""
+          isMain={true}
+        />
 
-        {/* Card: Tareas en Curso */}
-        <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm hover:bg-surface-low/30 transition-colors">
-          <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">Tareas Activas</p>
-            <p className="text-5xl font-black text-foreground">{stats.pendingTasksCount}</p>
-          </div>
-          <div className="flex items-center gap-2 mt-6">
-            <span className="flex h-2 w-2 rounded-full bg-info animate-pulse" />
-            <span className="text-[11px] font-bold text-info uppercase tracking-wider">Productividad activa</span>
-          </div>
-        </div>
+        <MetricCard
+          title="Tareas Activas"
+          value={stats.pendingTasksCount}
+          icon={<span className="flex h-2 w-2 rounded-full bg-info animate-pulse" />}
+          footerText="Productividad activa"
+          footerColorClass="text-info"
+        />
 
-        {/* Card: Logros */}
-        <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm hover:bg-surface-low/30 transition-colors">
-          <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">Completadas</p>
-            <p className="text-5xl font-black text-success">{stats.completedTasksCount}</p>
-          </div>
-          <div className="flex items-center gap-2 mt-6">
-            <div className="p-1 rounded-md bg-success/10 text-success">
-              <FiCheckCircle size={14} />
-            </div>
-            <span className="text-[11px] font-bold text-success uppercase tracking-wider">Objetivos logrados</span>
-          </div>
-        </div>
+        <MetricCard
+          title="Completadas"
+          value={stats.completedTasksCount}
+          valueColor="text-success"
+          icon={<div className="p-1 rounded-md bg-success/10 text-success"><FiCheckCircle size={14} /></div>}
+          footerText="Objetivos logrados"
+          footerColorClass="text-success"
+        />
 
-        {/* Card: Cursos */}
-        <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm hover:bg-surface-low/30 transition-colors">
-          <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">Mis Cursos</p>
-            <p className="text-5xl font-black text-foreground">{stats.activeCourses}</p>
-          </div>
-          <div className="flex items-center gap-2 mt-6">
-            <div className="p-1 rounded-md bg-warning/10 text-warning">
-              <FiBook size={14} />
-            </div>
-            <span className="text-[11px] font-bold text-warning uppercase tracking-wider">Ruta de aprendizaje</span>
-          </div>
-        </div>
+        <MetricCard
+          title="Mis Cursos"
+          value={stats.activeCourses}
+          icon={<div className="p-1 rounded-md bg-warning/10 text-warning"><FiBook size={14} /></div>}
+          footerText="Ruta de aprendizaje"
+          footerColorClass="text-warning"
+        />
       </div>
 
       {/* ── Cuerpo del Dashboard ────────────────────────────────────────────── */}

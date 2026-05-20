@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createCourse, updateCourse } from "@/lib/courses/actions";
 import { toast } from "sonner";
 import { FiBook, FiUser, FiDroplet } from "react-icons/fi";
+import { FormActions } from "@/components/ui/FormActions";
 import { InputField } from "@/components/ui/Form/Fields";
 
 import { CourseSchema } from "@/lib/courses/schemas";
@@ -176,27 +177,12 @@ export function CourseForm({ userId, initialData, onClose }: CourseFormProps) {
         {errors.color && <p className="text-xs text-error">{errors.color}</p>}
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-6 border-t border-black/5 dark:border-white/5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-foreground-muted hover:bg-surface-low transition-colors"
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 shadow-lg shadow-primary/20"
-        >
-          {isSubmitting
-            ? "Procesando..."
-            : initialData
-              ? "Actualizar Curso"
-              : "Crear Curso"}
-        </button>
-      </div>
+      <FormActions 
+        onClose={onClose} 
+        isPending={isSubmitting} 
+        submitLabel={initialData ? "Actualizar Curso" : "Crear Curso"}
+        loadingLabel="Procesando..."
+      />
     </form>
   );
 }

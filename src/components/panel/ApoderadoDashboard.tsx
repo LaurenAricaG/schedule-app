@@ -12,6 +12,8 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import LazyLink from "@/components/ui/LazyLink";
+import { MetricCard } from "@/components/ui/MetricCard";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { cn } from "@/utils/cn.utils";
 import { getStudentDashboardData } from "@/lib/panel/actions";
 import { toast } from "sonner";
@@ -87,13 +89,7 @@ export function ApoderadoDashboard({
     iconBg: "bg-pink-500 text-white shadow-lg shadow-pink-500/20",
   };
 
-  const getInitials = (name: string, lastname: string | null) => {
-    const firstName = name.trim().split(" ");
-    if (lastname) return `${firstName[0][0]}${lastname[0]}`.toUpperCase();
-    if (firstName.length >= 2)
-      return `${firstName[0][0]}${firstName[1][0]}`.toUpperCase();
-    return firstName[0][0].toUpperCase();
-  };
+
 
   // If apoderado has no students linked
   if (initialStudents.length === 0) {
@@ -131,16 +127,14 @@ export function ApoderadoDashboard({
             )}
           >
             <div className="relative z-10 flex flex-col sm:flex-row items-center gap-8">
-              <div
+              <UserAvatar
+                name={session?.user?.name || "U"}
+                lastname={session?.user?.lastname}
                 className={cn(
-                  "w-24 h-24 rounded-3xl flex items-center justify-center text-4xl font-bold shrink-0",
+                  "w-24 h-24 rounded-3xl text-4xl shrink-0",
                   themeColors.iconBg,
                 )}
-              >
-                {session?.user?.name
-                  ? session.user.name.charAt(0).toUpperCase()
-                  : "U"}
-              </div>
+              />
 
               <div className="flex-1 space-y-4 text-center sm:text-left">
                 <div>
@@ -237,16 +231,16 @@ export function ApoderadoDashboard({
                     : "bg-surface-card border-black/5 dark:border-white/5 hover:border-black/10 dark:hover:border-white/10 hover:bg-surface-low text-foreground",
                 )}
               >
-                <div
+                <UserAvatar
+                  name={student.name}
+                  lastname={student.lastname}
                   className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0",
+                    "w-8 h-8 text-xs shrink-0",
                     isActive
                       ? "bg-white/20 text-white"
                       : "bg-avatar/10 text-avatar",
                   )}
-                >
-                  {getInitials(student.name, student.lastname)}
-                </div>
+                />
                 <div>
                   <p className="text-xs font-black leading-tight">
                     {student.name} {student.lastname?.split(" ")[0] || ""}
@@ -314,81 +308,39 @@ export function ApoderadoDashboard({
 
           {/* Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Success Rate */}
-            <div className="relative group overflow-hidden rounded-4xl bg-linear-to-br from-primary to-primary/70 p-8 text-white shadow-2xl shadow-primary/20">
-              <div className="relative z-10 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                  <FiTrendingUp size={20} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest opacity-70">
-                    Rendimiento de Tareas
-                  </p>
-                  <h2 className="text-5xl font-black leading-none mt-1">
-                    {studentData.stats.completionRate}%
-                  </h2>
-                </div>
-              </div>
-              <div className="absolute -right-4 -bottom-4 w-32 h-32 bg-white/10 rounded-full blur-3xl" />
-            </div>
+            <MetricCard
+              title="Rendimiento de Tareas"
+              value={`${studentData.stats.completionRate}%`}
+              icon={<FiTrendingUp size={20} />}
+              footerText=""
+              footerColorClass=""
+              isMain={true}
+            />
 
-            {/* Pending Tasks */}
-            <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">
-                  Tareas Pendientes
-                </p>
-                <p className="text-5xl font-black text-foreground">
-                  {studentData.stats.pendingTasksCount}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 mt-6">
-                <span className="flex h-2 w-2 rounded-full bg-info animate-pulse" />
-                <span className="text-[11px] font-bold text-info uppercase tracking-wider">
-                  Actividades en desarrollo
-                </span>
-              </div>
-            </div>
+            <MetricCard
+              title="Tareas Pendientes"
+              value={studentData.stats.pendingTasksCount}
+              icon={<span className="flex h-2 w-2 rounded-full bg-info animate-pulse" />}
+              footerText="Actividades en desarrollo"
+              footerColorClass="text-info"
+            />
 
-            {/* Completed Tasks */}
-            <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">
-                  Tareas Entregadas
-                </p>
-                <p className="text-5xl font-black text-success">
-                  {studentData.stats.completedTasksCount}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 mt-6">
-                <div className="p-1 rounded-md bg-success/10 text-success">
-                  <FiCheckCircle size={14} />
-                </div>
-                <span className="text-[11px] font-bold text-success uppercase tracking-wider">
-                  Objetivos logrados
-                </span>
-              </div>
-            </div>
+            <MetricCard
+              title="Tareas Entregadas"
+              value={studentData.stats.completedTasksCount}
+              valueColor="text-success"
+              icon={<div className="p-1 rounded-md bg-success/10 text-success"><FiCheckCircle size={14} /></div>}
+              footerText="Objetivos logrados"
+              footerColorClass="text-success"
+            />
 
-            {/* Active Courses */}
-            <div className="rounded-4xl bg-surface-card border border-black/5 dark:border-white/5 p-8 flex flex-col justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60 text-right">
-                  Cursos Registrados
-                </p>
-                <p className="text-5xl font-black text-foreground">
-                  {studentData.stats.activeCourses}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 mt-6">
-                <div className="p-1 rounded-md bg-warning/10 text-warning">
-                  <FiBook size={14} />
-                </div>
-                <span className="text-[11px] font-bold text-warning uppercase tracking-wider">
-                  Carga académica
-                </span>
-              </div>
-            </div>
+            <MetricCard
+              title="Cursos Registrados"
+              value={studentData.stats.activeCourses}
+              icon={<div className="p-1 rounded-md bg-warning/10 text-warning"><FiBook size={14} /></div>}
+              footerText="Carga académica"
+              footerColorClass="text-warning"
+            />
           </div>
 
           {/* Main Dashboard Content Grid */}

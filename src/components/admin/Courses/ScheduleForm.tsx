@@ -7,6 +7,7 @@ import { ScheduleSchema } from "@/lib/schedules/schemas";
 import { toast } from "sonner";
 import { FiClock, FiCalendar, FiBook } from "react-icons/fi";
 import { InputField, SelectField } from "@/components/ui/Form/Fields";
+import { FormActions } from "@/components/ui/FormActions";
 import { DayOfWeek } from "@/generated/prisma/client";
 
 const DAYS_OPTIONS = [
@@ -179,27 +180,12 @@ export function ScheduleForm({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-6 border-t border-black/5 dark:border-white/5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-foreground-muted hover:bg-surface-low transition-colors"
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 shadow-lg shadow-primary/20"
-        >
-          {isSubmitting
-            ? "Procesando..."
-            : initialData
-              ? "Actualizar Horario"
-              : "Añadir Horario"}
-        </button>
-      </div>
+      <FormActions
+        onClose={onClose}
+        isPending={isSubmitting}
+        submitLabel={initialData ? "Actualizar Horario" : "Añadir Horario"}
+        loadingLabel="Procesando..."
+      />
     </form>
   );
 }

@@ -4,17 +4,19 @@ import {
   FiBookOpen,
   FiCheckCircle,
   FiClock,
-  FiCalendar,
   FiArrowRight,
   FiUserPlus,
   FiAlertTriangle,
-  FiTrendingUp,
   FiActivity,
   FiTarget,
   FiAward,
 } from "react-icons/fi";
 import LazyLink from "@/components/ui/LazyLink";
 import { cn } from "@/utils/cn.utils";
+
+import { StatCard } from "@/components/ui/StatCard";
+import { CardTable } from "@/components/ui/CardTable";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -47,18 +49,12 @@ const AdminPage = async () => {
   const {
     totalUsers,
     newUsersThisMonth,
-    newUsersToday,
     totalCourses,
-    totalTasks,
     pendingTasks,
-    completedTasks,
     overdueTasks,
-    totalSchedules,
     completionRate,
     recentUsers,
     topCourses,
-    registrosPorMes,
-    weeklyCompleted,
     recentActivity,
   } = result.data;
 
@@ -68,7 +64,7 @@ const AdminPage = async () => {
       label: "Usuarios totales",
       value: totalUsers,
       sub: `+${newUsersThisMonth} este mes`,
-      subType: "up",
+      subType: "up" as const,
       icon: FiUsers,
       color: "bg-primary",
       link: "/admin/usuarios",
@@ -77,7 +73,7 @@ const AdminPage = async () => {
       label: "Cursos activos",
       value: totalCourses,
       sub: `${totalCourses} publicados`,
-      subType: "neutral",
+      subType: "neutral" as const,
       icon: FiBookOpen,
       color: "bg-info",
       link: "/admin/cursos",
@@ -86,7 +82,7 @@ const AdminPage = async () => {
       label: "Tareas pendientes",
       value: pendingTasks,
       sub: overdueTasks > 0 ? `${overdueTasks} vencidas` : "al día",
-      subType: overdueTasks > 0 ? "down" : "up",
+      subType: overdueTasks > 0 ? ("down" as const) : ("up" as const),
       icon: FiClock,
       color: "bg-warning",
       link: "/admin/cursos",
@@ -95,7 +91,7 @@ const AdminPage = async () => {
       label: "Tasa completado",
       value: `${completionRate}%`,
       sub: completionRate >= 70 ? "buena tendencia" : "necesita atención",
-      subType: completionRate >= 70 ? "up" : "down",
+      subType: completionRate >= 70 ? ("up" as const) : ("down" as const),
       icon: FiTarget,
       color: "bg-success",
       link: "/admin/cursos",
@@ -134,52 +130,16 @@ const AdminPage = async () => {
       {/* ── Stats grid ─────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, idx) => (
-          <div
+          <StatCard
             key={idx}
-            className="group relative overflow-hidden rounded-2xl bg-surface-card p-6 border border-black/5 dark:border-white/5 shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300"
-          >
-            <div className="flex items-center justify-between">
-              <div className="space-y-1.5">
-                <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted/60">
-                  {stat.label}
-                </p>
-                <p className="text-3xl font-bold text-foreground">{stat.value}</p>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full",
-                    stat.subType === "up" && "bg-success/10 text-success",
-                    stat.subType === "down" && "bg-error/10 text-error",
-                    stat.subType === "neutral" && "bg-foreground/5 text-foreground-muted"
-                  )}
-                >
-                  {stat.subType === "up" && <FiTrendingUp size={10} />}
-                  {stat.sub}
-                </span>
-              </div>
-              <div
-                className={cn(
-                  "p-3 rounded-xl text-white transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6",
-                  stat.color
-                )}
-              >
-                <stat.icon size={24} />
-              </div>
-            </div>
-
-            <LazyLink
-              href={stat.link}
-              className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0"
-            >
-              Gestionar <FiArrowRight />
-            </LazyLink>
-
-            <div
-              className={cn(
-                "absolute -right-8 -bottom-8 w-24 h-24 rounded-full opacity-5 transition-transform duration-500 group-hover:scale-150",
-                stat.color
-              )}
-            />
-          </div>
+            label={stat.label}
+            value={stat.value}
+            subText={stat.sub}
+            subType={stat.subType}
+            icon={stat.icon}
+            colorClass={stat.color}
+            link={stat.link}
+          />
         ))}
       </div>
 
@@ -271,47 +231,38 @@ const AdminPage = async () => {
           </h2>
           <LazyLink href="/admin/usuarios" className="text-sm font-medium text-primary hover:underline">Ver todos</LazyLink>
         </div>
-        <div className="rounded-2xl bg-surface-card border border-black/5 dark:border-white/5 overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-black/5 dark:border-white/5 bg-surface-low/30">
-                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground-muted/60">Usuario</th>
-                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground-muted/60">Rol</th>
-                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-foreground-muted/60">Registro</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                {recentUsers.map((user) => (
-                  <tr key={user.id} className="hover:bg-surface-low/20 transition-colors group">
-                    <td className="px-6 py-4 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-                        {user.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                          {user.name} {user.lastname}
-                        </span>
-                        <span className="text-xs text-foreground-muted">{user.email}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={cn(
-                        "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                        user.rol.rol === "ADMIN" ? "bg-error/10 text-error" : "bg-info/10 text-info"
-                      )}>
-                        {user.rol.rol}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-foreground-muted">
-                      {new Date(user.createdAt).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <CardTable
+          columns={[
+            { header: "Usuario" },
+            { header: "Rol" },
+            { header: "Registro" }
+          ]}
+        >
+          {recentUsers.map((user) => (
+            <tr key={user.id} className="hover:bg-surface-low/20 transition-colors group">
+              <td className="px-6 py-4 flex items-center gap-3">
+                <UserAvatar name={user.name} lastname={user.lastname} className="w-9 h-9 text-sm" />
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                    {user.name} {user.lastname}
+                  </span>
+                  <span className="text-xs text-foreground-muted">{user.email}</span>
+                </div>
+              </td>
+              <td className="px-6 py-4">
+                <span className={cn(
+                  "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                  user.rol.rol === "ADMIN" ? "bg-error/10 text-error" : "bg-info/10 text-info"
+                )}>
+                  {user.rol.rol}
+                </span>
+              </td>
+              <td className="px-6 py-4 text-sm text-foreground-muted">
+                {new Date(user.createdAt).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })}
+              </td>
+            </tr>
+          ))}
+        </CardTable>
       </div>
     </div>
   );
