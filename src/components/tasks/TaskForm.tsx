@@ -5,6 +5,7 @@ import { createTask, updateTask } from "@/lib/tasks/actions";
 import { toast } from "sonner";
 import { FiCalendar } from "react-icons/fi";
 import { InputField, TextAreaField } from "@/components/ui/Form/Fields";
+import { FormActions } from "@/components/ui/FormActions";
 
 interface TaskFormProps {
   courseId: number;
@@ -86,23 +87,12 @@ export function TaskForm({ courseId, initialData, onClose }: TaskFormProps) {
         onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
       />
 
-      <div className="flex items-center justify-end gap-3 pt-4 sm:pt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-foreground-muted hover:bg-surface-low transition-colors"
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          {isSubmitting ? "Procesando..." : initialData ? "Actualizar Tarea" : "Crear Tarea"}
-        </button>
-      </div>
+      <FormActions
+        onClose={onClose}
+        isPending={isSubmitting}
+        submitLabel={initialData ? "Actualizar Tarea" : "Crear Tarea"}
+        loadingLabel="Procesando..."
+      />
     </form>
   );
 }

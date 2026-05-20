@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createUser, updateUser } from "@/lib/users/actions";
 import { toast } from "sonner";
 import { FiUser, FiMail, FiLock, FiShield, FiTag } from "react-icons/fi";
+import { FormActions } from "@/components/ui/FormActions";
 import { InputField, SelectField } from "@/components/ui/Form/Fields";
 
 import { UserSchema } from "@/lib/users/schemas";
@@ -224,27 +225,12 @@ export function UserForm({ initialData, roles, apoderados, onClose }: UserFormPr
         }
       />
 
-      <div className="flex items-center justify-end gap-3 pt-4 sm:pt-6 border-t border-black/5 dark:border-white/5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-foreground-muted hover:bg-surface-low transition-colors"
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 shadow-lg shadow-primary/20"
-        >
-          {isSubmitting
-            ? "Procesando..."
-            : initialData
-              ? "Actualizar Usuario"
-              : "Crear Usuario"}
-        </button>
-      </div>
+      <FormActions
+        onClose={onClose}
+        isPending={isSubmitting}
+        submitLabel={initialData ? "Actualizar Usuario" : "Crear Usuario"}
+        loadingLabel="Procesando..."
+      />
     </form>
   );
 }
