@@ -2,7 +2,6 @@ import { getAdminStats } from "@/lib/dashboard/actions";
 import {
   FiUsers,
   FiBookOpen,
-  FiCheckCircle,
   FiClock,
   FiArrowRight,
   FiUserPlus,
@@ -13,25 +12,13 @@ import {
 } from "react-icons/fi";
 import LazyLink from "@/components/ui/LazyLink";
 import { cn } from "@/utils/cn.utils";
-
 import { StatCard } from "@/components/ui/StatCard";
 import { CardTable } from "@/components/ui/CardTable";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { ROLE_COLORS, RoleName } from "@/constants/roles";
+import { formatDate, timeAgo } from "@/utils/date.utils";
+import { ACTIVITY_ICONS, DEFAULT_ACTIVITY_ICON } from "@/constants/dashboard";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-function timeAgo(date: Date): string {
-  const diff = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
-  if (diff < 60) return "hace un momento";
-  if (diff < 3600) return `hace ${Math.floor(diff / 60)} min`;
-  if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
-  return `hace ${Math.floor(diff / 86400)}d`;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────────────────────────────────────
 const AdminPage = async () => {
   const result = await getAdminStats();
 
@@ -58,7 +45,6 @@ const AdminPage = async () => {
     recentActivity,
   } = result.data;
 
-  // ── Stat cards ─────────────────────────────────────────────────────────────
   const stats = [
     {
       label: "Usuarios totales",
@@ -98,7 +84,6 @@ const AdminPage = async () => {
     },
   ];
 
-  // ── Alertas ────────────────────────────────────────────────────────────────
   const alerts = [
     {
       label: "Tareas vencidas sin completar",
@@ -107,13 +92,6 @@ const AdminPage = async () => {
       href: "/admin/cursos",
     },
   ].filter((a) => a.count > 0);
-
-  // ── Actividad: icono por tipo ──────────────────────────────────────────────
-  const activityIcon = (type: string) => {
-    if (type === "task_completed") return { icon: FiCheckCircle, color: "text-success" };
-    if (type === "user_registered") return { icon: FiUserPlus, color: "text-info" };
-    return { icon: FiBookOpen, color: "text-foreground-muted" };
-  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-10">
@@ -157,9 +135,13 @@ const AdminPage = async () => {
               </p>
             ) : (
               recentActivity.map((item, i) => {
-                const { icon: Icon, color } = activityIcon(item.type);
+                const { icon: Icon, color } =
+                  ACTIVITY_ICONS[item.type] ?? DEFAULT_ACTIVITY_ICON;
                 return (
-                  <div key={i} className="flex items-start gap-3 px-6 py-4 hover:bg-surface-low/30 transition-colors">
+                  <div
+                    key={i}
+                    className="flex items-start gap-3 px-6 py-4 hover:bg-surface-low/30 transition-colors"
+                  >
                     <div className="w-8 h-8 rounded-full bg-surface-low flex items-center justify-center shrink-0 mt-0.5">
                       <Icon size={15} className={color} />
                     </div>
@@ -181,27 +163,59 @@ const AdminPage = async () => {
         {/* Alertas y Top Cursos */}
         <div className="space-y-8">
           {/* Alertas */}
-          {alerts.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                <FiAlertTriangle className="text-warning" /> Alertas
-              </h2>
-              <div className="rounded-2xl bg-surface-card border border-black/5 dark:border-white/5 shadow-sm overflow-hidden">
-                {alerts.map((alert, i) => (
+          <div className="space-y-4">
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <FiAlertTriangle className="text-warning" />
+              Alertas
+            </h2>
+
+            <div className="rounded-2xl bg-surface-card border border-black/5 dark:border-white/5 shadow-sm overflow-hidden">
+              {alerts.length > 0 ? (
+                alerts.map((alert, i) => (
                   <LazyLink
                     key={i}
                     href={alert.href}
                     className="flex items-center gap-3 px-5 py-4 hover:bg-surface-low/30 transition-colors group"
                   >
-                    <span className="w-2 h-2 rounded-full bg-error shrink-0" />
-                    <span className="flex-1 text-sm text-foreground">{alert.label}</span>
-                    <span className="text-sm font-bold text-error">{alert.count}</span>
-                    <FiArrowRight size={14} className="text-foreground-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <span
+                      className={cn(
+                        "w-2 h-2 rounded-full shrink-0",
+                        alert.level === "danger" ? "bg-error" : "bg-warning",
+                      )}
+                    />
+
+                    <span className="flex-1 text-sm text-foreground">
+                      {alert.label}
+                    </span>
+
+                    <span
+                      className={cn(
+                        "text-sm font-bold",
+                        alert.level === "danger"
+                          ? "text-error"
+                          : "text-warning",
+                      )}
+                    >
+                      {alert.count}
+                    </span>
+
+                    <FiArrowRight
+                      size={14}
+                      className="text-foreground-muted opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
                   </LazyLink>
-                ))}
-              </div>
+                ))
+              ) : (
+                <div className="flex items-center gap-3 px-5 py-4 text-sm">
+                  <span className="w-2 h-2 rounded-full shrink-0 bg-foreground-muted" />
+
+                  <span className="text-foreground-muted italic">
+                    No hay alertas
+                  </span>
+                </div>
+              )}
             </div>
-          )}
+          </div>
 
           {/* Top Cursos */}
           <div className="space-y-4">
@@ -210,9 +224,16 @@ const AdminPage = async () => {
             </h2>
             <div className="rounded-2xl bg-surface-card border border-black/5 dark:border-white/5 shadow-sm divide-y divide-black/5 dark:divide-white/5 overflow-hidden">
               {topCourses.map((course, i) => (
-                <div key={course.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface-low/30 transition-colors">
-                  <span className="text-xs font-bold text-foreground-muted/50 w-4 text-center">{i + 1}</span>
-                  <span className="flex-1 text-sm text-foreground truncate font-medium">{course.name}</span>
+                <div
+                  key={course.id}
+                  className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface-low/30 transition-colors"
+                >
+                  <span className="text-xs font-bold text-foreground-muted/50 w-4 text-center">
+                    {i + 1}
+                  </span>
+                  <span className="flex-1 text-sm text-foreground truncate font-medium">
+                    {course.name}
+                  </span>
                   <span className="text-xs font-semibold px-2 py-1 rounded-full bg-primary/10 text-primary">
                     {course.taskCount} tareas
                   </span>
@@ -229,36 +250,53 @@ const AdminPage = async () => {
           <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
             <FiUserPlus className="text-primary" /> Usuarios Recientes
           </h2>
-          <LazyLink href="/admin/usuarios" className="text-sm font-medium text-primary hover:underline">Ver todos</LazyLink>
+          <LazyLink
+            href="/admin/usuarios"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Ver todos
+          </LazyLink>
         </div>
         <CardTable
           columns={[
             { header: "Usuario" },
             { header: "Rol" },
-            { header: "Registro" }
+            { header: "Registro" },
           ]}
         >
           {recentUsers.map((user) => (
-            <tr key={user.id} className="hover:bg-surface-low/20 transition-colors group">
+            <tr
+              key={user.id}
+              className="hover:bg-surface-low/20 transition-colors group"
+            >
               <td className="px-6 py-4 flex items-center gap-3">
-                <UserAvatar name={user.name} lastname={user.lastname} className="w-9 h-9 text-sm" />
+                <UserAvatar
+                  name={user.name}
+                  lastname={user.lastname}
+                  className="w-9 h-9 text-sm"
+                />
                 <div className="flex flex-col">
                   <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                     {user.name} {user.lastname}
                   </span>
-                  <span className="text-xs text-foreground-muted">{user.email}</span>
+                  <span className="text-xs text-foreground-muted">
+                    {user.email}
+                  </span>
                 </div>
               </td>
               <td className="px-6 py-4">
-                <span className={cn(
-                  "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                  user.rol.rol === "ADMIN" ? "bg-error/10 text-error" : "bg-info/10 text-info"
-                )}>
+                <span
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-semibold capitalize",
+                    ROLE_COLORS[user.rol.rol as RoleName] ??
+                      "bg-surface-low text-foreground-muted",
+                  )}
+                >
                   {user.rol.rol}
                 </span>
               </td>
               <td className="px-6 py-4 text-sm text-foreground-muted">
-                {new Date(user.createdAt).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })}
+                {formatDate(user.createdAt)}
               </td>
             </tr>
           ))}
