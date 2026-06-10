@@ -10,18 +10,10 @@ import { useState, useTransition } from "react";
 import { FiEdit2, FiRotateCcw, FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
 import { UserForm } from "./UserForm";
-
-type RoleName = "admin" | "estudiante" | "docente" | "apoderado";
-
-export const ROLE_COLORS: Record<RoleName, string> = {
-  admin: "bg-role-admin/10 text-role-admin",
-  estudiante: "bg-role-estudiante/10 text-role-estudiante",
-  docente: "bg-role-docente/10 text-role-docente",
-  apoderado: "bg-role-apoderado/10 text-role-apoderado",
-};
-
 import { CardTable } from "@/components/ui/CardTable";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { ROLE_COLORS, RoleName } from "@/constants/roles";
+
 const TableUsers = ({
   users,
   roles,
@@ -101,7 +93,7 @@ const TableUsers = ({
               <span
                 className={cn(
                   "px-3 py-1 rounded-full text-xs font-semibold capitalize",
-                  ROLE_COLORS[user.rol.rol as keyof typeof ROLE_COLORS] ??
+                  ROLE_COLORS[user.rol.rol as RoleName] ??
                     "bg-surface-low text-foreground-muted",
                 )}
               >
