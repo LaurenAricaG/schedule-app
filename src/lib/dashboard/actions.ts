@@ -32,7 +32,11 @@ export async function getAdminStats() {
       prisma.task.count({ where: { deletedAt: null } }),
 
       prisma.task.count({
-        where: { status: TaskStatus.PENDING, dueDate: { gte: now }, deletedAt: null },
+        where: {
+          status: TaskStatus.PENDING,
+          dueDate: { gte: now },
+          deletedAt: null,
+        },
       }),
 
       prisma.task.count({
@@ -40,7 +44,11 @@ export async function getAdminStats() {
       }),
 
       prisma.task.count({
-        where: { status: TaskStatus.PENDING, dueDate: { lt: now }, deletedAt: null },
+        where: {
+          status: TaskStatus.PENDING,
+          dueDate: { lt: now },
+          deletedAt: null,
+        },
       }),
 
       prisma.schedule.count({ where: { deletedAt: null } }),
@@ -57,7 +65,7 @@ export async function getAdminStats() {
           createdAt: {
             gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
           },
-          deletedAt: null
+          deletedAt: null,
         },
       }),
 
@@ -89,8 +97,7 @@ export async function getAdminStats() {
       const count = usersLast6Months.filter((u) => {
         const ud = new Date(u.createdAt);
         return (
-          ud.getFullYear() === d.getFullYear() &&
-          ud.getMonth() === d.getMonth()
+          ud.getFullYear() === d.getFullYear() && ud.getMonth() === d.getMonth()
         );
       }).length;
       monthLabels.push(label);

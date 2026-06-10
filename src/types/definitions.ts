@@ -218,3 +218,12 @@ export type TaskFilters = {
   dueBefore?: Date;
   dueAfter?: Date;
 };
+
+export type ScheduleItem = {
+  id: number;
+  dayOfWeek: string;
+  startTime: string | Date;
+  endTime: string | Date;
+  course: { id: number; name: string; color: string | null; teacher: string };
+  courseId: number;
+};
